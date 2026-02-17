@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Study Groups - Study Circle{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-users"></i> Study Groups</h2>
+        <a href="{{ url_for('create_group') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create Group
+        </a>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('study_groups') }}" class="row g-3">
+                <div class="col-md-8">
+                    <input type="text" class="form-control" name="search" placeholder="Search groups..." 
+                           value="{{ request.args.get('search', '') }}">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="subject">
+                        <option value="">All Subjects</option>
+                        {% for subject in subjects %}
+                            <option value="{{ subject }}" {% if request.args.get('subject') == subject %}selected{% endif %}>
+                                {{ subject }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Groups List -->
+    <div class="row">
+        {% if groups %}
+            {% for group in groups %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="card-title">{{ group.name }}</h5>
+                                <span class="badge bg-secondary">{{ group.subject }}</span>
+                            </div>
+                            <p class="card-text text-muted">{{ group.description[:150] }}...</p>
+                            
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    <small class="text-muted">
+                                        <i class="fas fa-users"></i> {{ group.members|length }} members
+                                    </small>
+                                    <small class="text-muted ms-3">
+                                        <i class="fas fa-calendar"></i> {{ group.created_at.strftime('%b %d, %Y') }}
+                                    </small>
+                                </div>
+                                <a href="{{ url_for('group_detail', group_id=group.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No study groups found. <a href="{{ url_for('create_group') }}">Create the first one!</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

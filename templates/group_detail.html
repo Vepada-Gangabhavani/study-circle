@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group.name }} - Study Circle{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Group Info Sidebar -->
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Group Information</h5>
+            </div>
+            <div class="card-body">
+                <h4>{{ group.name }}</h4>
+                <p class="text-muted">{{ group.description }}</p>
+                
+                <div class="mb-3">
+                    <span class="badge bg-primary">{{ group.subject }}</span>
+                    {% if is_member %}
+                        <span class="badge bg-success">Member</span>
+                    {% endif %}
+                </div>
+                
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between px-0">
+                        <span><i class="fas fa-users"></i> Members</span>
+                        <strong>{{ group.members|length }}</strong>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between px-0">
+                        <span><i class="fas fa-calendar"></i> Created</span>
+                        <span>{{ group.created_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between px-0">
+                        <span><i class="fas fa-user"></i> Created By</span>
+                        <span>
+                            {% for member in group.members %}
+                                {% if member.id == group.created_by %}
+                                    {{ member.username }}
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    {% if is_member %}
+                        <a href="{{ url_for('leave_group', group_id=group.id) }}" 
+                           class="btn btn-outline-danger w-100"
+                           onclick="return confirm('Are you sure you want to leave this group?')">
+                            <i class="fas fa-sign-out-alt"></i> Leave Group
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('join_group', group_id=group.id) }}" 
+                           class="btn btn-primary w-100">
+                            <i class="fas fa-sign-in-alt"></i> Join Group
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Members List -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Group Members</h5>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                <div class="list-group list-group-flush">
+                    {% for member in group.members %}
+                        <div class="list-group-item d-flex align-items-center px-0">
+                            <div class="flex-shrink-0">
+                                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                     style="width: 40px; height: 40px;">
+                                    {{ member.username[0].upper() }}
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-0">{{ member.username }}</h6>
+                                <small class="text-muted">
+                                    {% for membership in group.members %}
+                                        {% if membership.id == member.id %}
+                                            {% if membership.role == 'admin' %}
+                                                <span class="badge bg-warning">Admin</span>
+                                            {% else %}
+                                                Member
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Chart -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Group Progress</h5>
+            </div>
+            <div class="card-body">
+                <div id="progressChart"></div>
+                <div class="mt-3">
+                    {% for progress in progress_data %}
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>{{ progress.user }}</span>
+                            <span>{{ progress.progress }} completed</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: { (progress.progress / (progress_data|length * 10)) * 100 }%"></div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-8">
+        <!-- Discussion Section -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-comments"></i> Group Discussion</h5>
+            </div>
+            <div class="card-body">
+                {% if is_member %}
+                    <form method="POST" action="{{ url_for('add_discussion', group_id=group.id) }}" class="mb-4">
+                        <div class="input-group">
+                            <textarea class="form-control" name="message" rows="2" 
+                                      placeholder="Share your thoughts, ask questions, or start a discussion..." required></textarea>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Join the group to participate in discussions.
+                    </div>
+                {% endif %}
+                
+                <div class="discussion-thread" style="max-height: 400px; overflow-y: auto;">
+                    {% for discussion in discussions %}
+                        <div class="message-bubble {% if discussion.user_id == current_user.id %}own{% endif %} mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <strong>
+                                    {% for member in group.members %}
+                                        {% if member.id == discussion.user_id %}
+                                            {{ member.username }}
+                                        {% endif %}
+                                    {% endfor %}
+                                </strong>
+                                <small class="text-muted">{{ discussion.created_at.strftime('%I:%M %p') }}</small>
+                            </div>
+                            <p class="mb-0">{{ discussion.message }}</p>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No discussions yet. Start the conversation!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Resources Section -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-book"></i> Shared Resources</h5>
+                {% if is_member %}
+                    <a href="{{ url_for('add_resource') }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add Resource
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if resources %}
+                    <div class="row">
+                        {% for resource in resources %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 resource-card">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <h6 class="card-title">{{ resource.title }}</h6>
+                                            <span class="badge bg-secondary">{{ resource.resource_type }}</span>
+                                        </div>
+                                        <p class="card-text text-muted small">
+                                            {{ resource.description|truncate(100) }}
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                By 
+                                                {% for member in group.members %}
+                                                    {% if member.id == resource.user_id %}
+                                                        {{ member.username }}
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </small>
+                                            <div>
+                                                <span class="badge bg-light text-dark">
+                                                    <i class="fas fa-heart text-danger"></i> {{ resource.likes }}
+                                                </span>
+                                                <a href="{{ resource.url if resource.url else '#' }}" 
+                                                   target="_blank" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-external-link-alt"></i> View
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No resources shared yet</p>
+                        {% if is_member %}
+                            <a href="{{ url_for('add_resource') }}" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Share First Resource
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Upcoming Study Sessions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-calendar-check"></i> Upcoming Study Sessions</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Weekly Study Session</h6>
+                            <small class="text-muted">Tomorrow, 2:00 PM</small>
+                        </div>
+                        <p class="mb-1">Topic: Advanced Calculus Problems</p>
+                        <small class="text-muted">Duration: 2 hours | Platform: Zoom</small>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Group Discussion</h6>
+                            <small class="text-muted">Friday, 7:00 PM</small>
+                        </div>
+                        <p class="mb-1">Topic: Problem Solving Techniques</p>
+                        <small class="text-muted">Duration: 1.5 hours | Platform: Discord</small>
+                    </div>
+                </div>
+                <div class="mt-3 text-center">
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                        <i class="fas fa-plus"></i> Add Session
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Modal -->
+<div class="modal fade" id="scheduleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Schedule Study Session</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Topic</label>
+                        <input type="text" class="form-control" placeholder="Session topic">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Time</label>
+                            <input type="time" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Platform</label>
+                        <select class="form-select">
+                            <option>Zoom</option>
+                            <option>Google Meet</option>
+                            <option>Discord</option>
+                            <option>Microsoft Teams</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary">Schedule Session</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Initialize progress chart
+document.addEventListener('DOMContentLoaded', function() {
+    const progressData = { progress_data|tojson };
+    
+    // This is a simple visualization - in a real app, use Chart.js
+    progressData.forEach((item, index) => {
+        const progressBar = document.querySelectorAll('.progress-bar')[index];
+        if (progressBar) {
+            progressBar.style.width = `${Math.min(item.progress * 10, 100)}%`;
+        }
+    });
+    
+    // Auto-scroll to bottom of discussion
+    const discussionThread = document.querySelector('.discussion-thread');
+    if (discussionThread) {
+        discussionThread.scrollTop = discussionThread.scrollHeight;
+    }
+}
+);
+</script>
+{% endblock %}

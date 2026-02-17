@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Study Circle - Home{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1 class="display-4 mb-4">Study Circle</h1>
+            <h2 class="text-primary mb-4">Learn Together & Achieve Together</h2>
+            <p class="lead mb-4">
+                Join a community of learners, collaborate on study groups, 
+                share resources, and track your progress together.
+            </p>
+            {% if not user %}
+                <div class="mt-4">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-user-plus"></i> Get Started
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                </div>
+            {% else %}
+                <div class="mt-4">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                    </a>
+                    <a href="{{ url_for('study_groups') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-users"></i> Browse Groups
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-body text-center p-5">
+                    <i class="fas fa-users fa-5x text-primary mb-4"></i>
+                    <h3>Join Our Learning Community</h3>
+                    <p class="text-muted">
+                        {{ total_users or 0 }} learners | {{ total_groups or 0 }} groups | {{ total_resources or 0 }} resources
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5 pt-5">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-users fa-3x text-primary"></i>
+                    </div>
+                    <h4>Collaborative Learning</h4>
+                    <p class="text-muted">
+                        Join study groups with peers who share your academic interests and goals.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-share-alt fa-3x text-primary"></i>
+                    </div>
+                    <h4>Resource Sharing</h4>
+                    <p class="text-muted">
+                        Upload and access study materials, notes, and resources shared by community members.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-chart-line fa-3x text-primary"></i>
+                    </div>
+                    <h4>Progress Tracking</h4>
+                    <p class="text-muted">
+                        Monitor your learning progress and stay motivated with achievement tracking.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Groups -->
+    {% if featured_groups %}
+    <div class="mt-5 pt-5">
+        <h2 class="text-center mb-4">Featured Study Groups</h2>
+        <div class="row">
+            {% for group in featured_groups %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5>{{ group.name }}</h5>
+                        <p class="text-muted">{{ group.description[:100] }}...</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">{{ group.subject }}</span>
+                            <span class="text-muted">{{ group.members|length }} members</span>
+                        </div>
+                        {% if user %}
+                            <a href="{{ url_for('group_detail', group_id=group.id) }}" 
+                               class="btn btn-sm btn-outline-primary mt-3 w-100">
+                                View Group
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Call to Action -->
+    <div class="text-center mt-5 pt-5">
+        <h2>Ready to Start Learning Together?</h2>
+        <p class="lead mb-4">Join thousands of students who are already learning collaboratively.</p>
+        {% if not user %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Create Free Account
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

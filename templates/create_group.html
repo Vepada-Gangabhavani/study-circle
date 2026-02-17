@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Create Study Group - Study Circle{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-plus-circle"></i> Create New Study Group</h4>
+                <p class="mb-0">Start a collaborative learning space for your subject</p>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('create_group') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Group Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" required 
+                               placeholder="e.g., Advanced Mathematics Study Group">
+                        <div class="form-text">Choose a clear, descriptive name for your group</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject / Topic *</label>
+                        <select class="form-select" id="subject" name="subject" required>
+                            <option value="">Select a subject</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Biology">Biology</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Programming">Programming</option>
+                            <option value="Web Development">Web Development</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Medicine">Medicine</option>
+                            <option value="Business">Business</option>
+                            <option value="Economics">Economics</option>
+                            <option value="History">History</option>
+                            <option value="Literature">Literature</option>
+                            <option value="Languages">Languages</option>
+                            <option value="Art">Art</option>
+                            <option value="Music">Music</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Group Description *</label>
+                        <textarea class="form-control" id="description" name="description" rows="5" required
+                                  placeholder="Describe the purpose of this group, what you'll study, and who should join..."></textarea>
+                        <div class="form-text">
+                            Be specific about learning goals, study schedule, and expectations
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Group Type</label>
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <div class="form-check card border p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="group_type" id="open" value="open" checked>
+                                    <label class="form-check-label" for="open">
+                                        <strong>Open Group</strong><br>
+                                        <small class="text-muted">Anyone can join directly</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <div class="form-check card border p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="group_type" id="request" value="request">
+                                    <label class="form-check-label" for="request">
+                                        <strong>Request to Join</strong><br>
+                                        <small class="text-muted">Admin approval required</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <div class="form-check card border p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="group_type" id="private" value="private">
+                                    <label class="form-check-label" for="private">
+                                        <strong>Private Group</strong><br>
+                                        <small class="text-muted">Invitation only</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="meeting_schedule" class="form-label">Study Schedule (Optional)</label>
+                            <input type="text" class="form-control" id="meeting_schedule" name="meeting_schedule"
+                                   placeholder="e.g., Every Saturday 2-4 PM">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="difficulty" class="form-label">Difficulty Level (Optional)</label>
+                            <select class="form-select" id="difficulty" name="difficulty">
+                                <option value="">Any Level</option>
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                                <option value="Expert">Expert</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="accept_guidelines" required>
+                            <label class="form-check-label" for="accept_guidelines">
+                                I agree to moderate this group according to Study Circle community guidelines
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('study_groups') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus-circle"></i> Create Study Group
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Tips Section -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Tips for a Successful Study Group</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success fa-lg me-3"></i>
+                            </div>
+                            <div>
+                                <h6>Clear Objectives</h6>
+                                <p class="text-muted mb-0">Define specific learning goals and outcomes</p>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success fa-lg me-3"></i>
+                            </div>
+                            <div>
+                                <h6>Regular Schedule</h6>
+                                <p class="text-muted mb-0">Set consistent meeting times for better engagement</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success fa-lg me-3"></i>
+                            </div>
+                            <div>
+                                <h6>Active Participation</h6>
+                                <p class="text-muted mb-0">Encourage all members to contribute and share</p>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success fa-lg me-3"></i>
+                            </div>
+                            <div>
+                                <h6>Resource Sharing</h6>
+                                <p class="text-muted mb-0">Create a library of shared study materials</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

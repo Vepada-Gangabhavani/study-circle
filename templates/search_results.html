@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Study Circle{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="fas fa-search"></i> Search Results for "{{ query }}"</h2>
+    
+    {% if not groups and not resources %}
+        <div class="alert alert-info mt-4">
+            <i class="fas fa-info-circle"></i> No results found for "{{ query }}"
+        </div>
+    {% endif %}
+    
+    {% if groups %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Study Groups ({{ groups|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for group in groups %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5>{{ group.name }}</h5>
+                                    <p class="text-muted">{{ group.description|truncate(100) }}</p>
+                                    <span class="badge bg-primary">{{ group.subject }}</span>
+                                    <div class="mt-2">
+                                        <a href="{{ url_for('group_detail', group_id=group.id) }}" 
+                                           class="btn btn-sm btn-outline-primary">View Group</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    {% if resources %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-book"></i> Resources ({{ resources|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for resource in resources %}
+                        <div class="list-group-item">
+                            <h6>{{ resource.title }}</h6>
+                            <p class="text-muted mb-2">{{ resource.description|truncate(150) }}</p>
+                            <small class="text-muted">
+                                Type: {{ resource.resource_type }} | 
+                                Author: {{ resource.author.username }}
+                            </small>
+                            <div class="mt-2">
+                                {% if resource.group %}
+                                    <span class="badge bg-light text-dark">
+                                        <i class="fas fa-users"></i> {{ resource.group.name }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    <div class="mt-4">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

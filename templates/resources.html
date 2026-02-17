@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Resources - Study Circle{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-book"></i> Study Resources</h2>
+    <a href="{{ url_for('add_resource') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Resource
+    </a>
+</div>
+
+<!-- Search and Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('resources') }}" class="row g-3">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" name="search" 
+                           placeholder="Search resources by title, description..." 
+                           value="{{ request.args.get('search', '') }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="type">
+                    <option value="">All Types</option>
+                    <option value="pdf" {% if request.args.get('type') == 'pdf' %}selected{% endif %}>PDF</option>
+                    <option value="video" {% if request.args.get('type') == 'video' %}selected{% endif %}>Video</option>
+                    <option value="link" {% if request.args.get('type') == 'link' %}selected{% endif %}>Link</option>
+                    <option value="document" {% if request.args.get('type') == 'document' %}selected{% endif %}>Document</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Resource Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3>{{ resources|length }}</h3>
+                <p class="mb-0">Total Resources</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ resources|selectattr('resource_type', 'equalto', 'pdf')|list|length }}</h3>
+                <p class="mb-0">PDF Documents</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3>{{ resources|selectattr('resource_type', 'equalto', 'video')|list|length }}</h3>
+                <p class="mb-0">Videos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h3>{{ resources|selectattr('resource_type', 'equalto', 'link')|list|length }}</h3>
+                <p class="mb-0">Links</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resources Grid -->
+<div class="row">
+    {% if resources %}
+        {% for resource in resources %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 resource-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <span class="badge bg-primary mb-2">
+                                    {{ resource.resource_type|upper }}
+                                </span>
+                                <h5 class="card-title mb-1">{{ resource.title }}</h5>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger like-btn" 
+                                    data-resource-id="{{ resource.id }}">
+                                <i class="fas fa-heart"></i>
+                                <span class="like-count">{{ resource.likes }}</span>
+                            </button>
+                        </div>
+                        
+                        <p class="card-text text-muted mb-3">
+                            {{ resource.description|truncate(150) }}
+                        </p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-user"></i> {{ resource.author.username }}
+                            </small>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar"></i> {{ resource.uploaded_at.strftime('%b %d') }}
+                            </small>
+                        </div>
+                        
+                        {% if resource.group %}
+                            <div class="mb-3">
+                                <span class="badge bg-light text-dark">
+                                    <i class="fas fa-users"></i> {{ resource.group.name }}
+                                </span>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="d-grid gap-2">
+                            {% if resource.file_path %}
+                                <a href="{{ url_for('static', filename='uploads/' + resource.file_path.split('/')[-1]) }}" 
+                                   class="btn btn-outline-primary" target="_blank" download>
+                                    <i class="fas fa-download"></i> Download
+                                </a>
+                            {% elif resource.url %}
+                                <a href="{{ resource.url }}" class="btn btn-outline-primary" target="_blank">
+                                    <i class="fas fa-external-link-alt"></i> Open Link
+                                </a>
+                            {% endif %}
+                            
+                            <button class="btn btn-outline-secondary" 
+                                    data-bs-toggle="collapse" 
+                                    data-bs-target="#resourceDetails{{ resource.id }}">
+                                <i class="fas fa-info-circle"></i> Details
+                            </button>
+                        </div>
+                        
+                        <div class="collapse mt-3" id="resourceDetails{{ resource.id }}">
+                            <div class="card card-body bg-light">
+                                <h6>Additional Information</h6>
+                                <p class="mb-2"><strong>Uploaded:</strong> {{ resource.uploaded_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                {% if resource.group %}
+                                    <p class="mb-0"><strong>Group:</strong> {{ resource.group.name }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-book-open fa-4x text-muted mb-4"></i>
+                    <h4>No Resources Found</h4>
+                    <p class="text-muted mb-4">
+                        {% if request.args.get('search') or request.args.get('type') %}
+                            Try adjusting your search criteria
+                        {% else %}
+                            Be the first to share a resource!
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('add_resource') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Resource
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Resource Categories -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-folder"></i> Resource Categories</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="card border-primary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                        <h5>PDF Notes</h5>
+                        <p class="text-muted">Study notes, textbooks, and guides</p>
+                        <a href="{{ url_for('resources', type='pdf') }}" class="btn btn-outline-primary btn-sm">
+                            Browse PDFs
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-video fa-3x text-success mb-3"></i>
+                        <h5>Video Tutorials</h5>
+                        <p class="text-muted">Educational videos and lectures</p>
+                        <a href="{{ url_for('resources', type='video') }}" class="btn btn-outline-success btn-sm">
+                            Browse Videos
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-info">
+                    <div class="card-body text-center">
+                        <i class="fas fa-link fa-3x text-info mb-3"></i>
+                        <h5>Web Links</h5>
+                        <p class="text-muted">Useful websites and online tools</p>
+                        <a href="{{ url_for('resources', type='link') }}" class="btn btn-outline-info btn-sm">
+                            Browse Links
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-file-alt fa-3x text-warning mb-3"></i>
+                        <h5>Documents</h5>
+                        <p class="text-muted">Word docs, presentations, and spreadsheets</p>
+                        <a href="{{ url_for('resources', type='document') }}" class="btn btn-outline-warning btn-sm">
+                            Browse Documents
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Like button functionality
+document.querySelectorAll('.like-btn').forEach(button => {
+    button.addEventListener('click', function() {
+        const resourceId = this.dataset.resourceId;
+        const likeCount = this.querySelector('.like-count');
+        const heartIcon = this.querySelector('.fa-heart');
+        
+        // Toggle liked state
+        if (this.classList.contains('liked')) {
+            this.classList.remove('liked');
+            heartIcon.classList.remove('fas');
+            heartIcon.classList.add('far');
+            likeCount.textContent = parseInt(likeCount.textContent) - 1;
+        } else {
+            this.classList.add('liked');
+            heartIcon.classList.remove('far');
+            heartIcon.classList.add('fas');
+            likeCount.textContent = parseInt(likeCount.textContent) + 1;
+        }
+        
+        // Send AJAX request
+        fetch(`/like_resource/${resourceId}`)
+            .catch(error => console.error('Error:', error));
+    });
+});
+</script>
+{% endblock %}

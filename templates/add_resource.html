@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}Add Resource - Study Circle{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-upload"></i> Share a Resource</h4>
+                <p class="mb-0">Upload study materials to help your peers learn</p>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_resource') }}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Resource Title *</label>
+                        <input type="text" class="form-control" id="title" name="title" required 
+                               placeholder="e.g., Calculus 101 Study Notes">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description *</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" required
+                                  placeholder="Describe what this resource contains and how it can help learners..."></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="resource_type" class="form-label">Resource Type *</label>
+                            <select class="form-select" id="resource_type" name="resource_type" required>
+                                <option value="">Select type</option>
+                                <option value="pdf">PDF Document</option>
+                                <option value="video">Video</option>
+                                <option value="link">Web Link</option>
+                                <option value="document">Document (Word/PPT/Excel)</option>
+                                <option value="image">Image</option>
+                                <option value="audio">Audio</option>
+                                <option value="code">Code/Programming</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="group_id" class="form-label">Share with Group (Optional)</label>
+                            <select class="form-select" id="group_id" name="group_id">
+                                <option value="">Personal Resource (Not shared with any group)</option>
+                                {% for group in user_groups %}
+                                    <option value="{{ group.id }}">{{ group.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- File Upload Section -->
+                    <div class="mb-4">
+                        <label class="form-label">Upload File (Optional)</label>
+                        <div class="border rounded p-4 text-center">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <h5>Drag & Drop or Click to Upload</h5>
+                            <p class="text-muted mb-3">Supported formats: PDF, DOC, PPT, TXT, Images (Max 16MB)</p>
+                            
+                            <div class="input-group mb-3">
+                                <input type="file" class="form-control" id="file" name="file" 
+                                       accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png">
+                                <label class="input-group-text" for="file">
+                                    <i class="fas fa-file"></i>
+                                </label>
+                            </div>
+                            
+                            <div id="filePreview" class="mt-3" style="display: none;">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-file"></i> 
+                                    <span id="fileName"></span>
+                                    <button type="button" class="btn-close float-end" onclick="clearFile()"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- URL Input Section -->
+                    <div class="mb-4">
+                        <label for="url" class="form-label">Or Enter Resource URL</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-link"></i></span>
+                            <input type="url" class="form-control" id="url" name="url" 
+                                   placeholder="https://example.com/study-material">
+                        </div>
+                        <div class="form-text">
+                            Paste a link to an online resource (YouTube video, article, website, etc.)
+                        </div>
+                    </div>
+                    
+                    <!-- Resource Tags -->
+                    <div class="mb-4">
+                        <label class="form-label">Tags (Optional)</label>
+                        <div class="border rounded p-3">
+                            <div class="mb-2">
+                                <input type="text" class="form-control" id="tagInput" 
+                                       placeholder="Add tags to help others find this resource (press Enter)">
+                            </div>
+                            <div id="tagsContainer" class="d-flex flex-wrap gap-2">
+                                <!-- Tags will be added here -->
+                            </div>
+                            <input type="hidden" name="tags" id="tagsInput">
+                            <div class="form-text mt-2">
+                                Suggested tags: notes, textbook, tutorial, exam-prep, homework, lecture
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- License/Copyright -->
+                    <div class="mb-4">
+                        <label class="form-label">Copyright Information</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="license" id="licenseOriginal" value="original" checked>
+                            <label class="form-check-label" for="licenseOriginal">
+                                This is my original work
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="license" id="licenseOpen" value="open">
+                            <label class="form-check-label" for="licenseOpen">
+                                Openly licensed/free to share
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="license" id="licenseEducational" value="educational">
+                            <label class="form-check-label" for="licenseEducational">
+                                Educational fair use
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="license" id="licenseOther" value="other">
+                            <label class="form-check-label" for="licenseOther">
+                                Other (please specify in description)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('resources') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-share-square"></i> Share Resource
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Upload Guidelines -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Sharing Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success fa-lg me-3"></i>
+                            </div>
+                            <div>
+                                <h6>Quality Content</h6>
+                                <p class="text-muted mb-0">Share clear, accurate, and well-organized materials</p>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success fa-lg me-3"></i>
+                            </div>
+                            <div>
+                                <h6>Proper Attribution</h6>
+                                <p class="text-muted mb-0">Credit original authors and sources</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-times-circle text-danger fa-lg me-3"></i>
+                            </div>
+                            <div>
+                                <h6>No Copyright Violation</h6>
+                                <p class="text-muted mb-0">Don't share copyrighted materials without permission</p>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-times-circle text-danger fa-lg me-3"></i>
+                            </div>
+                            <div>
+                                <h6>No Spam</h6>
+                                <p class="text-muted mb-0">Only share relevant educational content</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let tags = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('file');
+    const urlInput = document.getElementById('url');
+    const filePreview = document.getElementById('filePreview');
+    const fileName = document.getElementById('fileName');
+    
+    // File upload preview
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            const file = this.files[0];
+            fileName.textContent = file.name;
+            filePreview.style.display = 'block';
+        }
+    });
+    
+    // Auto-hide file upload if URL is entered
+    urlInput.addEventListener('input', function() {
+        if (this.value.trim() !== '') {
+            fileInput.disabled = true;
+        } else {
+            fileInput.disabled = false;
+        }
+    });
+    
+    // Auto-hide URL input if file is selected
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            urlInput.disabled = true;
+        } else {
+            urlInput.disabled = false;
+        }
+    });
+    
+    // Tag management
+    const tagInput = document.getElementById('tagInput');
+    const tagsContainer = document.getElementById('tagsContainer');
+    const tagsInput = document.getElementById('tagsInput');
+    
+    tagInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const tag = this.value.trim().toLowerCase();
+            
+            if (tag && !tags.includes(tag)) {
+                tags.push(tag);
+                updateTagsDisplay();
+                this.value = '';
+            }
+        }
+    });
+    
+    function updateTagsDisplay() {
+        tagsContainer.innerHTML = '';
+        tags.forEach((tag, index) => {
+            const tagElement = document.createElement('span');
+            tagElement.className = 'badge bg-primary';
+            tagElement.innerHTML = `
+                ${tag}
+                <button type="button" class="btn-close btn-close-white ms-2" 
+                        style="font-size: 0.7rem;" 
+                        onclick="removeTag(${index})"></button>
+            `;
+            tagsContainer.appendChild(tagElement);
+        });
+        tagsInput.value = tags.join(',');
+    }
+    
+    window.removeTag = function(index) {
+        tags.splice(index, 1);
+        updateTagsDisplay();
+    };
+    
+    window.clearFile = function() {
+        fileInput.value = '';
+        filePreview.style.display = 'none';
+        fileName.textContent = '';
+    };
+});
+</script>
+{% endblock %}

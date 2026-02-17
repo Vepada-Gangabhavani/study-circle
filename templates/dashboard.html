@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Study Circle{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-tachometer-alt"></i> Welcome, {{ user.username }}!</h5>
+                </div>
+                <div class="card-body">
+                    <p>Welcome to your Study Circle dashboard. Here's an overview of your learning journey.</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h3>{{ groups_count }}</h3>
+                                    <p class="text-muted">Study Groups</p>
+                                    <a href="{{ url_for('study_groups') }}" class="btn btn-sm btn-outline-primary">Browse</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h3>{{ resources_count }}</h3>
+                                    <p class="text-muted">Resources</p>
+                                    <a href="{{ url_for('resources') }}" class="btn btn-sm btn-outline-primary">View</a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Your Study Groups</h5>
+                </div>
+                <div class="card-body">
+                    {% if user_groups %}
+                        <div class="list-group">
+                            {% for group in user_groups %}
+                                <a href="{{ url_for('group_detail', group_id=group.id) }}" 
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">{{ group.name }}</h6>
+                                        <small>{{ group.members|length }} members</small>
+                                    </div>
+                                    <p class="mb-1 text-muted">{{ group.description[:100] }}...</p>
+                                    <small class="text-muted">Subject: {{ group.subject }}</small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3 text-center">
+                            <a href="{{ url_for('study_groups') }}" class="btn btn-outline-primary">View All Groups</a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">You haven't joined any study groups yet.</p>
+                        <a href="{{ url_for('study_groups') }}" class="btn btn-primary">Browse Groups</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('create_group') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Create Study Group
+                        </a>
+                        <a href="{{ url_for('add_resource') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-upload"></i> Share Resource
+                        </a>
+                       
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent Resources</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_resources %}
+                        <div class="list-group">
+                            {% for resource in recent_resources %}
+                                <div class="list-group-item">
+                                    <small class="text-muted">{{ resource.uploaded_at.strftime('%b %d') }}</small>
+                                    <h6 class="mb-1">{{ resource.title[:30] }}{% if resource.title|length > 30 %}...{% endif %}</h6>
+                                    <small class="text-muted">{{ resource.resource_type|capitalize }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No recent resources</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Recent Progress</h5>
+                </div>
+                <div class="card-body">
+                    {% if progress_items %}
+                        <div class="list-group">
+                            {% for progress in progress_items %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>{{ progress.topic[:25] }}{% if progress.topic|length > 25 %}...{% endif %}</span>
+                                        {% if progress.completed %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">In Progress</span>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted">{{ progress.updated_at.strftime('%b %d') }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No progress tracked yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
